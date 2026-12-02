@@ -1,0 +1,16 @@
+,özellik,TP,FN,FP,TN
+failure,poutcome,6.2,25.7,37.5,10.1
+nonexistent,poutcome,12.5,70.3,25.0,89.7
+success,poutcome,81.2,4.1,37.5,0.3
+cellular,contact,100.0,79.7,100.0,63.5
+telephone,contact,0.0,20.3,0.0,36.5
+apr,month,12.5,4.1,0.0,5.8
+aug,month,25.0,13.5,12.5,16.1
+dec,month,0.0,1.4,0.0,0.1
+jul,month,12.5,17.6,12.5,18.3
+jun,month,18.8,6.8,25.0,12.1
+mar,month,12.5,9.5,37.5,0.3
+may,month,6.2,25.7,0.0,34.3
+nov,month,6.2,8.1,12.5,11.4
+oct,month,0.0,8.1,0.0,1.1
+sep,month,6.2,5.4,0.0,0.4

@@ -71,3 +71,16 @@ models/               nihai MLP ağırlıkları (.pt), ön işleme durumları ve
 
 ### 6. Sistem ve kütüphane sürümleri
 Deneyler Linux (x86-64) üzerinde, yalnızca CPU ile, Python 3.13 kullanılarak çalıştırılmıştır. Kütüphane sürümleri `requirements.txt` dosyasında listelenmiştir; her notebook'un ilk hücresi de çalıştığı ortamın sürümlerini yazdırır.
+
+### 7. Sonuç özeti (kodla üretilmiş dosyalardan)
+| | AP | ROC-AUC | F1 | Kaynak |
+|---|---|---|---|---|
+| Outer CV: MLP manuel arama | 0.418 ± 0.045 | 0.753 ± 0.018 | 0.268 ± 0.052 | `results/outer_cv_summary.csv` |
+| Outer CV: MLP random arama | 0.405 ± 0.035 | 0.755 ± 0.007 | 0.257 ± 0.027 | 〃 |
+| Outer CV: LogisticRegression | 0.420 ± 0.022 | 0.756 ± 0.012 | 0.335 ± 0.036 | 〃 |
+| **Test: nihai MLP (R6, birincil seed 31094)** | **0.481** [0.370, 0.589] | **0.783** [0.718, 0.840] | **0.281** [0.172, 0.391] | `results/test_metrics.csv`, `test_bootstrap_ci.csv` |
+| Test: MLP 3 seed | 0.471 ± 0.026 | 0.780 ± 0.014 | 0.293 ± 0.047 | `results/seed_stability_results.csv` |
+| Test: LogisticRegression | 0.477 | 0.782 | 0.331 | `results/test_metrics.csv` |
+
+Nihai konfigürasyon (tam development inner CV ile seçildi): **R6** (AdamW, gizli katman (16,), ReLU, LR = 5.37e-3, weight decay = 0, batch size = 32, StandardScaler, kırpma yok, ReduceLROnPlateau açık).  
+Kilitli tahmin commit'i: *"KİLİT: nihai model (R6, 3 seed; birincil 31094) ..."*. Test metrikleri bu commit'ten sonraki commit'te yer alır.
