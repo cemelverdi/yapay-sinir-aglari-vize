@@ -1,0 +1,122 @@
+{
+  "note": "nested CV başlamadan önce üretilmiş ve sabitlenmiştir",
+  "candidates": [
+    {
+      "id": "R1",
+      "search": "random",
+      "purpose": "Random search (SGD)",
+      "optimizer": "SGD",
+      "hidden": [
+        128,
+        64
+      ],
+      "activation": "tanh",
+      "lr": 0.0779,
+      "weight_decay": 0.0,
+      "batch_size": 128,
+      "dropout": 0.0,
+      "scaler": "robust",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": 0.9,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "R2",
+      "search": "random",
+      "purpose": "Random search (SGD)",
+      "optimizer": "SGD",
+      "hidden": [
+        16
+      ],
+      "activation": "relu",
+      "lr": 0.099,
+      "weight_decay": 1e-05,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "minmax",
+      "clipping": "percentile_1_99",
+      "scheduler": true,
+      "momentum": 0.9,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "R3",
+      "search": "random",
+      "purpose": "Random search (Adam)",
+      "optimizer": "Adam",
+      "hidden": [
+        128,
+        64
+      ],
+      "activation": "tanh",
+      "lr": 0.000787,
+      "weight_decay": 1e-05,
+      "batch_size": 128,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "percentile_1_99",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "R4",
+      "search": "random",
+      "purpose": "Random search (Adam)",
+      "optimizer": "Adam",
+      "hidden": [
+        16
+      ],
+      "activation": "relu",
+      "lr": 0.000213,
+      "weight_decay": 1e-05,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "minmax",
+      "clipping": "percentile_1_99",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "R5",
+      "search": "random",
+      "purpose": "Random search (AdamW)",
+      "optimizer": "AdamW",
+      "hidden": [
+        128,
+        64
+      ],
+      "activation": "tanh",
+      "lr": 0.000424,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "minmax",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "R6",
+      "search": "random",
+      "purpose": "Random search (AdamW)",
+      "optimizer": "AdamW",
+      "hidden": [
+        16
+      ],
+      "activation": "relu",
+      "lr": 0.00537,
+      "weight_decay": 0.0,
+      "batch_size": 32,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    }
+  ]
+}

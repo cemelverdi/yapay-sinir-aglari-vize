@@ -1,0 +1,43 @@
+{
+  "max_epochs": 150,
+  "early_stopping_patience": 15,
+  "early_stopping_monitor": "BCE loss on 15% stratified early-stop subset of the training pool (mode=min)",
+  "early_stop_fraction": 0.15,
+  "restore_best_weights": true,
+  "scheduler": {
+    "name": "ReduceLROnPlateau",
+    "mode": "min",
+    "factor": 0.5,
+    "patience": 5,
+    "min_lr": 1e-05,
+    "threshold": 0.0001,
+    "threshold_mode": "rel"
+  },
+  "loss": "BCEWithLogitsLoss (tek logit; olasılık = sigmoid(logit))",
+  "outer_folds": 3,
+  "inner_folds": 3,
+  "hp_selection_metric": "inner CV mean average_precision_score (AP)",
+  "selection_rule": "max mean AP; ties -> smaller SD; ties -> candidate order",
+  "final_method_rule": "full-development inner CV: the procedure (manual vs random) whose selected candidate has the higher mean AP becomes the primary final method",
+  "classification_threshold": 0.5,
+  "threshold_search": false,
+  "seeds": {
+    "base": 31092,
+    "python": 31092,
+    "numpy": 31093,
+    "torch_init": 31094,
+    "test_split": 31095,
+    "outer_cv": 31096,
+    "inner_cv": 31097,
+    "early_stop_split": 31098,
+    "random_search": 31099,
+    "bootstrap": 31100
+  },
+  "final_init_seeds": [
+    31094,
+    32094,
+    33094
+  ],
+  "primary_final_seed": 31094,
+  "base_seed_rule": "son 5 hane (29066) + 2026 = 31092"
+}

@@ -1,0 +1,78 @@
+{
+  "optimizer": [
+    "SGD",
+    "Adam",
+    "AdamW"
+  ],
+  "candidates_per_optimizer": 2,
+  "hidden": [
+    [
+      16
+    ],
+    [
+      32
+    ],
+    [
+      64
+    ],
+    [
+      64,
+      32
+    ],
+    [
+      128,
+      64
+    ]
+  ],
+  "activation": [
+    "relu",
+    "tanh"
+  ],
+  "lr_log_uniform": {
+    "Adam": [
+      0.0001,
+      0.01
+    ],
+    "AdamW": [
+      0.0001,
+      0.01
+    ],
+    "SGD": [
+      0.001,
+      0.1
+    ]
+  },
+  "weight_decay": [
+    0.0,
+    1e-05,
+    0.0001,
+    0.001
+  ],
+  "batch_size": [
+    32,
+    64,
+    128
+  ],
+  "scaler": [
+    "standard",
+    "minmax",
+    "robust"
+  ],
+  "dropout": [
+    0.0,
+    0.2
+  ],
+  "clipping": [
+    "none",
+    "percentile_1_99"
+  ],
+  "fixed": {
+    "scheduler": true,
+    "momentum_SGD": 0.9,
+    "unknown_policy": "category",
+    "max_epochs": 150,
+    "early_stopping_patience": 15
+  },
+  "sampler": "numpy.random.default_rng(seed) ile açık örnekleme; LR log-ölçekte uniform",
+  "seed": 31099
+}

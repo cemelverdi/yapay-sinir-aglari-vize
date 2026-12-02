@@ -1,0 +1,120 @@
+{
+  "common_defaults": "batch=64, dropout=0, ReLU, WD=1e-4, early stopping açık",
+  "candidates": [
+    {
+      "id": "M1",
+      "search": "manual",
+      "purpose": "Temel manuel konfigürasyon",
+      "optimizer": "AdamW",
+      "hidden": [
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "M2",
+      "search": "manual",
+      "purpose": "Optimizer etkisi (AdamW -> Adam)",
+      "optimizer": "Adam",
+      "hidden": [
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "M3",
+      "search": "manual",
+      "purpose": "Optimizer etkisi (AdamW -> SGD+Momentum 0.9)",
+      "optimizer": "SGD",
+      "hidden": [
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": 0.9,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "M4",
+      "search": "manual",
+      "purpose": "Ölçekleme etkisi (Standard -> MinMax)",
+      "optimizer": "AdamW",
+      "hidden": [
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "minmax",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "M5",
+      "search": "manual",
+      "purpose": "Mimari etkisi ((32,) -> (64,32))",
+      "optimizer": "AdamW",
+      "hidden": [
+        64,
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": true,
+      "momentum": null,
+      "unknown_policy": "category"
+    },
+    {
+      "id": "M6",
+      "search": "manual",
+      "purpose": "Learning-rate-drop etkisi (scheduler kapalı)",
+      "optimizer": "AdamW",
+      "hidden": [
+        32
+      ],
+      "activation": "relu",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "batch_size": 64,
+      "dropout": 0.0,
+      "scaler": "standard",
+      "clipping": "none",
+      "scheduler": false,
+      "momentum": null,
+      "unknown_policy": "category"
+    }
+  ]
+}
