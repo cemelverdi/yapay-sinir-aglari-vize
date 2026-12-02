@@ -1,0 +1,17 @@
+{
+  "file": "results/test_predictions_locked.csv",
+  "sha256": "f753f26805bfbc292e31feefd096f77849ad7c3ad21ceba8fd54870275191cf3",
+  "created": "2026-12-02T19:26:07",
+  "final_candidate": "R6",
+  "final_method": "MLP – Otomatik (random) arama",
+  "primary_seed": 31094,
+  "all_seeds": [
+    31094,
+    32094,
+    33094
+  ],
+  "threshold": 0.5,
+  "n_test_rows": 824,
+  "contains_labels": false,
+  "note": "Bu dosya test etiketleri okunmadan yazıldı ve metriklerden önce ayrı bir commit ile kaydedildi."
+}

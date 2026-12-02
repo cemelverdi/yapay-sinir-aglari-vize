@@ -1,0 +1,124 @@
+{
+  "numeric_columns": [
+    "age",
+    "campaign",
+    "pdays",
+    "previous",
+    "emp.var.rate",
+    "cons.price.idx",
+    "cons.conf.idx",
+    "euribor3m",
+    "nr.employed"
+  ],
+  "median_imputer": {
+    "age": 39.0,
+    "campaign": 2.0,
+    "pdays": 6.0,
+    "previous": 0.0,
+    "emp.var.rate": 1.1,
+    "cons.price.idx": 93.876,
+    "cons.conf.idx": -41.8,
+    "euribor3m": 4.857,
+    "nr.employed": 5191.0
+  },
+  "scaler_mean": {
+    "age": 40.2625,
+    "campaign": 2.5425,
+    "pdays": 6.005357142857143,
+    "previous": 0.19642857142857142,
+    "emp.var.rate": 0.09260714285714285,
+    "cons.price.idx": 93.58679321428572,
+    "cons.conf.idx": -40.45653571428571,
+    "euribor3m": 3.6215314285714286,
+    "nr.employed": 5166.183678571429
+  },
+  "scaler_scale": {
+    "age": 10.286191550187215,
+    "campaign": 2.619906112003689,
+    "pdays": 0.869096337512448,
+    "previous": 0.5567649817454032,
+    "emp.var.rate": 1.5643114605676405,
+    "cons.price.idx": 0.5798401236766768,
+    "cons.conf.idx": 4.5830097875752145,
+    "euribor3m": 1.740190146141085,
+    "nr.employed": 74.51684173036399
+  },
+  "scaler": "StandardScaler",
+  "onehot_categories": {
+    "job": [
+      "admin.",
+      "blue-collar",
+      "entrepreneur",
+      "housemaid",
+      "management",
+      "retired",
+      "self-employed",
+      "services",
+      "student",
+      "technician",
+      "unemployed",
+      "unknown"
+    ],
+    "marital": [
+      "divorced",
+      "married",
+      "single",
+      "unknown"
+    ],
+    "education": [
+      "basic.4y",
+      "basic.6y",
+      "basic.9y",
+      "high.school",
+      "illiterate",
+      "professional.course",
+      "university.degree",
+      "unknown"
+    ],
+    "default": [
+      "no",
+      "unknown",
+      "yes"
+    ],
+    "housing": [
+      "no",
+      "unknown",
+      "yes"
+    ],
+    "loan": [
+      "no",
+      "unknown",
+      "yes"
+    ],
+    "contact": [
+      "cellular",
+      "telephone"
+    ],
+    "month": [
+      "apr",
+      "aug",
+      "dec",
+      "jul",
+      "jun",
+      "mar",
+      "may",
+      "nov",
+      "oct",
+      "sep"
+    ],
+    "day_of_week": [
+      "fri",
+      "mon",
+      "thu",
+      "tue",
+      "wed"
+    ],
+    "poutcome": [
+      "failure",
+      "nonexistent",
+      "success"
+    ]
+  },
+  "n_inputs_after_preprocessing": 63,
+  "threshold": 0.5
+}
