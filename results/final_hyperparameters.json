@@ -1,0 +1,45 @@
+{
+  "selection_rule": "full-development inner CV: the procedure (manual vs random) whose selected candidate has the higher mean AP becomes the primary final method",
+  "selected_manual": {
+    "id": "M2",
+    "dev_inner_mean_AP": 0.39919056706679296,
+    "dev_inner_sd_AP": 0.06406877866938233
+  },
+  "selected_random": {
+    "id": "R6",
+    "dev_inner_mean_AP": 0.4070800559311943,
+    "dev_inner_sd_AP": 0.0709358356973148
+  },
+  "final_method": "MLP – Otomatik (random) arama",
+  "final_candidate": "R6",
+  "final_config": {
+    "id": "R6",
+    "search": "random",
+    "purpose": "Random search (AdamW)",
+    "optimizer": "AdamW",
+    "hidden": [
+      16
+    ],
+    "activation": "relu",
+    "lr": 0.00537,
+    "weight_decay": 0.0,
+    "batch_size": 32,
+    "dropout": 0.0,
+    "scaler": "standard",
+    "clipping": "none",
+    "scheduler": true,
+    "momentum": null,
+    "unknown_policy": "category"
+  },
+  "threshold": 0.5,
+  "final_init_seeds": [
+    31094,
+    32094,
+    33094
+  ],
+  "primary_seed": 31094,
+  "early_stop_split_seed": 31098,
+  "max_epochs": 150,
+  "imputer": "median (numeric), most_frequent (categorical)",
+  "unknown_policy": "category"
+}

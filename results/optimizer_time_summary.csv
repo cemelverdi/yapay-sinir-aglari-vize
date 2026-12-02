@@ -1,0 +1,7 @@
+search,optimizer,eğitim_sayısı,ort_AP,ort_süre_s,toplam_süre_s,ort_en_iyi_epoch,ort_durma_epoch
+manual,Adam,12,0.409,0.459,5.503,17.0,32.0
+manual,AdamW,48,0.407,0.473,22.689,15.062,30.062
+manual,SGD,12,0.39,1.345,16.142,123.667,128.25
+random,Adam,24,0.4,0.856,20.544,50.75,64.708
+random,AdamW,24,0.403,0.517,12.397,7.958,22.958
+random,SGD,24,0.402,0.189,4.539,7.542,22.542

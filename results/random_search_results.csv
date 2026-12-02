@@ -1,0 +1,7 @@
+candidate,optimizer,hidden,activation,lr,weight_decay,batch_size,dropout,scaler,clipping,scheduler,n_params,AP outer0,AP outer1,AP outer2,AP full_dev,"toplam süre (s, 12 eğitim)",ort. en iyi epoch,ort. durma epoch,uyarılar,outer'da seçilme,dev'de seçildi
+R1,SGD,"(128, 64)",tanh,0.0779,0.0,128,0.0,robust,none,True,16513,0.3956 ± 0.0782,0.4129 ± 0.0040,0.4172 ± 0.0878,0.4001 ± 0.0618,2.1,7.4,22.4,,1,
+R2,SGD,"(16,)",relu,0.099,1e-05,64,0.0,minmax,percentile_1_99,True,1041,0.3881 ± 0.0597,0.3867 ± 0.0437,0.4334 ± 0.0650,0.3806 ± 0.0421,2.4,7.7,22.7,,1,
+R3,Adam,"(128, 64)",tanh,0.000787,1e-05,128,0.0,standard,percentile_1_99,True,16513,0.3941 ± 0.0756,0.3844 ± 0.0297,0.4299 ± 0.0750,0.3907 ± 0.0480,3.8,9.8,24.8,,0,
+R4,Adam,"(16,)",relu,0.000213,1e-05,64,0.0,minmax,percentile_1_99,True,1041,0.3940 ± 0.0645,0.3981 ± 0.0502,0.4178 ± 0.0546,0.3896 ± 0.0496,16.8,91.7,104.6,max_epochs_reached_without_early_stop,0,
+R5,AdamW,"(128, 64)",tanh,0.000424,0.0001,64,0.0,minmax,none,True,16513,0.4093 ± 0.0697,0.3888 ± 0.0379,0.4171 ± 0.0733,0.3797 ± 0.0433,7.0,11.4,26.4,,1,
+R6,AdamW,"(16,)",relu,0.00537,0.0,32,0.0,standard,none,True,1041,0.3966 ± 0.0849,0.3911 ± 0.0345,0.4310 ± 0.0472,0.4071 ± 0.0709,5.4,4.5,19.5,best_epoch_is_1,0,✔
