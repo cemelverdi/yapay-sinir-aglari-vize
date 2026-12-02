@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/FAKE_DATA_DO_NOT_COMMIT
+.DS_Store
