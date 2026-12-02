@@ -1,0 +1,37 @@
+\begin{table}[t]
+\centering\small
+\caption{Veri seti, sınıf dağılımı, özel kodlu değerler ve development verisinde tanımlayıcı istatistikler.}
+\label{tab:data}
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\textbf{(a) Bölünme ve sınıf dağılımı} (stratified, seed 31095)}\\
+Grup & $n$ & Pozitif & Negatif & Pozitif \% \\
+\midrule
+Tüm veri (kopyalar çıkarılmış) & 4119 & 451 & 3668 & 10,95 \\
+Development (\%80) & 3295 & 361 & 2934 & 10,96 \\
+Independent Test (\%20) & 824 & 90 & 734 & 10,92 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multicolumn{8}{l}{\textbf{(b) Sayısal özellikler} (development, $n$ = 3295; \texttt{pdays} ham değerlerle ve yalnız temas edilmişlerde)}\\
+Özellik & Ort. & Medyan & SD & IQR & Min & Maks & Çarpıklık \\
+\midrule
+\texttt{age} & 40,25 & 38,00 & 10,30 & 15,00 & 18,00 & 88,00 & 0,71 \\
+\texttt{campaign} & 2,56 & 2,00 & 2,66 & 2,00 & 1,00 & 35,00 & 4,11 \\
+\texttt{pdays} & 958,01 & 999,00 & 197,56 & 0,00 & 0,00 & 999,00 & −4,61 \\
+\texttt{previous} & 0,19 & 0,00 & 0,55 & 0,00 & 0,00 & 6,00 & 3,95 \\
+\texttt{emp.var.rate} & 0,08 & 1,10 & 1,57 & 3,20 & −3,40 & 1,40 & −0,73 \\
+\texttt{cons.price.idx} & 93,58 & 93,88 & 0,58 & 0,92 & 92,20 & 94,77 & −0,22 \\
+\texttt{cons.conf.idx} & −40,46 & −41,80 & 4,60 & 6,30 & −50,80 & −26,90 & 0,29 \\
+\texttt{euribor3m} & 3,62 & 4,86 & 1,74 & 3,63 & 0,64 & 4,97 & −0,71 \\
+\texttt{nr.employed} & 5166,00 & 5191,00 & 74,30 & 129,00 & 4963,60 & 5228,10 & −1,07 \\
+\texttt{pdays (yalnız temas edilmiş)} & 6,00 & 6,00 & 4,10 & 3,25 & 0,00 & 21,00 & 1,58 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\parbox{0.95\linewidth}{\footnotesize \textbf{(c) Özel kodlu değerler (development):} \texttt{pdays = 999} ve ``unknown'' sayıları: \texttt{pdays} 3159 (\%95,9); \texttt{job} 30 (\%0,9); \texttt{marital} 9 (\%0,3); \texttt{education} 141 (\%4,3); \texttt{default} 651 (\%19,8); \texttt{housing} 82 (\%2,5); \texttt{loan} 82 (\%2,5). Veride gerçek \texttt{NaN} yoktur.}
+\end{table}

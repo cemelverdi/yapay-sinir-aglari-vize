@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{Otomatik random arama (R1--R6). Adaylar nested CV'den önce \texttt{configs/search\_space.json} uzayından sabit seed ile örneklenmiş ve kaydedilmiştir (her optimizer için 2 aday, LR log-ölçekte; scheduler açık). Örneklenen 6 adayın hepsinde dropout = 0 çıkmıştır. ``Outer ort.'' üç dış kattaki iç CV ortalamalarının ortalamasıdır.}
+\label{tab:random}
+\begin{tabular}{llllrlrllcrrr}
+\toprule
+Kod & Opt. & Gizli & Akt. & LR & WD & Batch & Scaler & Kırpma & Tam dev AP & Outer ort. & En iyi ep. & Süre (s) \\
+\midrule
+R1 & SGD & (128,64) & tanh & 0,0779 & 0 & 128 & Robust & yok & 0,400 ± 0,062 & 0,409 & 7,4 & 2,1 \\
+R2 & SGD & (16) & relu & 0,0990 & 1e-05 & 64 & MinMax & P1--P99 & 0,381 ± 0,042 & 0,403 & 7,7 & 2,4 \\
+R3 & Adam & (128,64) & tanh & 0,00079 & 1e-05 & 128 & Std & P1--P99 & 0,391 ± 0,048 & 0,403 & 9,8 & 3,8 \\
+R4 & Adam & (16) & relu & 0,00021 & 1e-05 & 64 & MinMax & P1--P99 & 0,390 ± 0,050 & 0,403 & 91,7 & 16,8 \\
+R5 & AdamW & (128,64) & tanh & 0,00042 & 0.0001 & 64 & MinMax & yok & 0,380 ± 0,043 & 0,405 & 11,4 & 7,0 \\
+R6 & AdamW & (16) & relu & 0,0054 & 0 & 32 & Std & yok & 0,407 ± 0,071 & 0,406 & 4,5 & 5,4 \\
+\bottomrule
+\end{tabular}
+\end{table}

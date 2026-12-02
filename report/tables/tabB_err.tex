@@ -1,0 +1,15 @@
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Hata analizi (birincil MLP, test, eşik 0,50): sayısal sütunlarda medyan, kategorik sütunlarda grup içindeki yüzde.}
+\label{tab:err}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Grup & $n$ & $P(y{=}1)$ & euribor3m & nr.employed & campaign & yaş & \%success & \%nonexist. & \%telefon & \%mayıs \\
+\midrule
+TP & 16 & 0,718 & 0,80 & 4991,6 & 1,0 & 36,0 & 81,2 & 12,5 & 0,0 & 6,2 \\
+FN & 74 & 0,227 & 1,27 & 5099,1 & 1,5 & 34,5 & 4,1 & 70,3 & 20,3 & 25,7 \\
+FP & 8 & 0,603 & 0,90 & 5013,1 & 2,0 & 51,5 & 37,5 & 25,0 & 0,0 & 0,0 \\
+TN & 726 & 0,058 & 4,86 & 5195,8 & 2,0 & 37,0 & 0,3 & 89,7 & 36,5 & 34,3 \\
+\bottomrule
+\end{tabular}
+\end{table}

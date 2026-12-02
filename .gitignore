@@ -3,3 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 data/FAKE_DATA_DO_NOT_COMMIT
 .DS_Store
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/report.pdf

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Manuel arama (M1--M6): iç CV ortalama AP. Ortak ayarlar: AdamW, (32,), ReLU, LR = 0,001, WD = $10^{-4}$, batch = 64, dropout = 0, StandardScaler, kırpma yok, scheduler açık; her aday M1'den yalnızca belirtilen değişkenle ayrılır. ``Outer $k$'' sütunları $k$. dış katın Outer Train'i içindeki 3 iç katın ortalamasıdır; ``Tam dev'' tüm development üzerindeki 3 katlı iç CV'dir (ort. ± örnek SD). En iyi epoch ve süre 12 iç eğitim üzerindendir.}
+\label{tab:manual}
+\begin{tabular}{llrrrrcrrr}
+\toprule
+Kod & Değişiklik & Param. & Outer 0 & Outer 1 & Outer 2 & Tam dev AP & En iyi ep. & 150 ep.\textsuperscript{a} & Süre (s) \\
+\midrule
+M1 & temel & 2049 & 0,401 & 0,397 & 0,438 & 0,398 ± 0,063 & 17,1 & 0/12 & 5,6 \\
+M2 & optimizer = Adam & 2049 & 0,402 & 0,397 & 0,437 & 0,399 ± 0,064 & 17,0 & 0/12 & 5,5 \\
+M3 & optimizer = SGD+Mom. & 2049 & 0,358 & 0,382 & 0,424 & 0,396 ± 0,076 & 123,7 & 9/12 & 16,1 \\
+M4 & scaler = MinMax & 2049 & 0,399 & 0,403 & 0,416 & 0,384 ± 0,057 & 17,5 & 0/12 & 5,4 \\
+M5 & gizli = (64,32) & 6145 & 0,413 & 0,389 & 0,436 & 0,398 ± 0,074 & 8,6 & 0/12 & 5,9 \\
+M6 & scheduler kapalı & 2049 & 0,401 & 0,397 & 0,438 & 0,398 ± 0,063 & 17,1 & 0/12 & 5,9 \\
+\bottomrule
+\multicolumn{10}{l}{\footnotesize \textsuperscript{a} Early stopping tetiklenmeden 150 epoch üst sınırına ulaşan eğitim sayısı.}
+\end{tabular}
+\end{table}

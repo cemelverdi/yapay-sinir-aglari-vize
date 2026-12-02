@@ -1,0 +1,301 @@
+\documentclass[11pt,a4paper]{article}
+% ---------------------------------------------------------------- paketler
+\usepackage{amsmath}
+\usepackage{mathptmx}
+\usepackage[no-math]{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{turkish}
+\setmainfont{TeX Gyre Termes}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,multirow,array,float}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlist{nosep,leftmargin=1.4em}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{9pt}\setlength{\floatsep}{8pt}\setlength{\intextsep}{8pt}
+\renewcommand{\figurename}{Şekil}\renewcommand{\tablename}{Tablo}
+\input{numbers.tex}
+\addto\captionsturkish{\renewcommand{\refname}{Kaynakça}}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+
+\begin{document}
+% ================================================================ KAPAK
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large YAPAY SİNİR AĞLARI DERSİ\par}
+\vspace{0.3cm}
+{\large Yüksek Lisans Ara Sınav Projesi — Teknik Rapor\par}
+\vspace{2.2cm}
+{\LARGE\bfseries MLP ile Sınıflandırma: EDA, Ön İşleme, Hiperparametre Optimizasyonu ve Nested Cross-Validation\par}
+\vspace{0.8cm}
+{\large UCI Bank Marketing (\code{bank-additional.csv}) veri seti üzerinde\\ kontrollü ve sızıntısız bir deney çalışması\par}
+\vspace{2.5cm}
+{\large Alicem Elverdi\par}
+{Öğrenci No: 244329066\par}
+\vspace{0.5cm}
+{Aralık 2026\par}
+\vfill
+\begin{tabular}{ll}
+Kod ve sonuçlar: & \url{https://github.com/cemelverdi/yapay-sinir-aglari-vize}\\
+Yazılım: & Python 3.13, PyTorch 2.15, scikit-learn 1.9.1 (CPU)\\
+Temel seed: & 29066 + 2026 = \baseSeed\\
+\end{tabular}
+\par\vspace{0.4cm}
+{\small Rapor gövdesi 1. sayfada başlar ve Kaynakça'dan hemen önce biter. Kapak, kaynakça ve ekler gövdeye dahil değildir.\par}
+\end{titlepage}
+
+\setcounter{page}{1}
+% ================================================================ 1. ÖZET
+\section{Özet ve Araştırma Sorusu}
+Bu çalışma, bir bankanın telefonla yürüttüğü pazarlama kampanyasında müşterinin vadeli mevduat açıp açmayacağını (\code{y}) tahmin eden ikili sınıflandırma problemini ele almaktadır. Problem, Çok Katmanlı Algılayıcı (MLP) modelleri ile incelenmiştir. Ana araştırma sorusu şudur: \emph{Bir MLP'nin performansı ön işleme tercihlerine, mimariye, optimizer türüne ve eğitim hiperparametrelerine ne kadar duyarlıdır, ve sızıntısız bir nested çapraz doğrulama (nested CV) düzeninde seçilen MLP doğrusal bir referans modelden daha iyi genelleşir mi?}
+
+UCI Bank Marketing veri setinin \code{bank-additional.csv} sürümü kullanılmıştır (\nAll{} gözlem, pozitif oran \%\prevAll). Görüşme süresi (\code{duration}) görüşme başlamadan bilinemediği için baştan çıkarılmıştır. Veri stratified olarak \%80 development ve \%20 bağımsız teste ayrılmıştır. Development verisinde 3$\times$3 nested CV kurulmuştur. Her dış katın eğitim bölümünde 6 manuel (M1--M6, hipotez temelli ve tek faktörlü) ve 6 otomatik (R1--R6, random search) aday aynı iç bölünmelerde karşılaştırılmıştır. Bütün ön işleme parametreleri yalnızca ilgili eğitim alt kümesinde öğrenilmiştir. Birincil metrik Average Precision'dır (AP).
+
+\textbf{Temel bulgular.} (i) 12 adayın iç CV AP değerleri \devAPmin--\devAPmax{} gibi dar bir aralıkta kalmıştır ve aralarındaki farklar katlar arası değişkenliğin (SD \devSDmin--\devSDmax) altındadır. (ii) Aynı öğrenme oranında SGD+Momentum, AdamW'ye göre yaklaşık 7 kat geç yakınsamıştır. (iii) Erken durdurma en iyi ağırlıkları geri yüklediği için LR scheduler M1 konfigürasyonunda hiçbir etki üretmemiştir. (iv) Dış CV'de MLP–manuel (AP \outAPMan) ve MLP–random (\outAPRnd) aramaları, LogisticRegression'dan (\outAPLR) ayrışmamıştır. (v) Kilitli bağımsız testte nihai model \finalID{} AP~=~\tAPMLP{} (\%95 bootstrap GA \ciLoAPMLP--\ciHiAPMLP) ve ROC-AUC~=~\tAUCMLP{} elde etmiştir. LogisticRegression ile arasındaki eşleştirilmiş fark sıfırı içermektedir. Bu veri boyutunda MLP'nin doğrusal modele üstünlüğü gösterilememiştir.
+
+% ================================================================ 2. GİRİŞ
+\section{Giriş}
+MLP; tam bağlı katmanlar ile doğrusal olmayan aktivasyonlardan oluşan ileri beslemeli bir yapay sinir ağıdır. İkili sınıflandırmada son katman tek bir logit $z$ üretir. Olasılık $\hat p=\sigma(z)=1/(1+e^{-z})$ ile elde edilir. Ağ, sayısal olarak kararlı ikili çapraz entropi kaybını (\code{BCEWithLogitsLoss}) en aza indirecek şekilde eğitilir:
+\[
+\mathcal{L}=-\tfrac{1}{n}\textstyle\sum_{i}\big[y_i\log\sigma(z_i)+(1-y_i)\log(1-\sigma(z_i))\big].
+\]
+MLP'nin başarısı hiperparametrelere bağlıdır: gizli katman sayısı ve genişliği, aktivasyon, optimizer (SGD+Momentum \cite{sutskever}, Adam \cite{adam}, ağırlık sönümünü gradyandan ayıran AdamW \cite{adamw}), öğrenme oranı, batch boyutu, düzenlileştirme ve öğrenme oranı planı. Hiperparametre seçimi ile model değerlendirmesi aynı veride yapılırsa performans iyimser tahmin edilir. Nested CV bu yanlılığı, seçimi iç döngüde ve değerlendirmeyi dış döngüde yaparak giderir \cite{varma,cawley}. Random search, sabit bir bütçede grid aramaya göre önemli boyutları daha verimli tarar \cite{bergstra}. Veri sızıntısını önlemek için ön işleme adımlarının yalnızca eğitim bölümünde fit edilmesi gerekir \cite{sklpitfalls}.
+
+Veri setinde pozitif sınıf yaklaşık \%11'dir. Bu dengesizlik altında Accuracy yanıltıcıdır: her örneği ``no'' diye tahmin eden bir model \%89 Accuracy'ye ulaşır. Bu nedenle pozitif sınıf odaklı ve eşikten bağımsız olan AP birincil metrik olarak seçilmiştir. AP'nin rastgele bir sınıflandırıcı için beklenen değeri pozitif orana eşittir \cite{saito}.
+
+\textbf{Çalışmanın amacı}, yüksek bir test skoru elde etmekten çok, MLP tasarım kararlarının etkisini kontrollü deneylerle ölçmek ve manuel ile otomatik aramayı adil koşullarda karşılaştırmaktır. Seçim süreci tekrarlanabilir olmalı ve bağımsız test yalnızca bir kez kullanılmalıdır.
+
+% ================================================================ 3. VERİ VE EDA
+\section{Veri Seti ve Keşifsel Veri Analizi}
+\subsection{Veri, uygulama kuralları ve bölünme}
+Veri, Portekiz'deki bir bankanın 2008--2010 telefonla pazarlama kampanyalarına aittir \cite{moro,uci}. 20 girdi özelliği müşteri bilgilerini (yaş, meslek, medeni durum, eğitim, kredi durumları), görüşme bağlamını (iletişim türü, ay, gün, kampanya içi arama sayısı), önceki kampanya bilgisini (\code{pdays}, \code{previous}, \code{poutcome}) ve 5 makroekonomik göstergeyi kapsar. Model performansına bakılmadan önce şu kurallar sabitlenmiştir:
+\begin{itemize}
+\item \code{duration} tüm modellerden çıkarılmıştır. Bu değer görüşme bitince öğrenilir ve hedefle neredeyse tanımsal bir ilişkisi vardır.
+\item Hedef kodlaması: \code{y = "yes"} $\rightarrow$ 1 (pozitif), \code{"no"} $\rightarrow$ 0.
+\item Birebir aynı satırlar bölünmeden önce çıkarılacaktı; veride bu türden kopya bulunmadı (\dupFull). \code{duration} hariç tutulduğunda \dupFeatRows{} satır, aynı özellik vektörüne sahip \dupFeatGroups{} grup oluşturmaktadır ve bunlardan \dupConflict{} grupta etiketler çelişmektedir. Bu satırlar farklı görüşmeler kabul edilip tutulmuştur.
+\item ``unknown'' değerleri ve \code{pdays = 999} kodu otomatik olarak silinmemiş ve NaN kabul edilmemiştir (Bölüm~\ref{sec:prep}).
+\end{itemize}
+Bölünme \code{train\_test\_split(stratify=y)} ile yapılmıştır (seed \seedSplit). Orijinal satır indeksleri \nolinkurl{results/dataset_split.csv} dosyasına kaydedilmiştir. Development \nDev{} gözlem (\posDev{} pozitif, \%\prevDev), test \nTest{} gözlem (\posTest{} pozitif, \%\prevTest) içerir (Tablo~\ref{tab:data}a). Test bölümü yalnızca son değerlendirmede kullanılmıştır. Akışın tamamı Şekil~\ref{fig:flow}'de gösterilmektedir.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.97\linewidth]{figs/fig1_flow.pdf}
+\caption{Veri bölünmesi ve nested CV akış şeması. Her eğitim birimi kendi havuzunu \%85 fit ve \%15 early-stop alt kümelerine ayırır. Değerlendirme katı ve test hiçbir fit işleminde kullanılmaz.}
+\label{fig:flow}
+\end{figure}
+
+\input{tables/tab1}
+
+\subsection{Development verisinde EDA}
+EDA yalnızca development verisinde yapılmıştır. Bulgular betimsel olarak kullanılmış; hiçbir özellik hedef ilişkisine bakılarak elenmemiş ya da seçilmemiştir. Bu tür bir karar model seçimi sayılırdı ve iç CV gerektirirdi.
+
+\textbf{Sınıf dengesizliği.} Pozitif oran \%\prevDev'dır (Şekil~\ref{fig:eda}a). Çoğunluk sınıfı tahmini Accuracy $\approx$ 0,89 ve Sensitivity = 0 verir. Rastgele bir modelin AP'si yaklaşık 0,11'dir. Bu nedenle sonuçlar AP, ROC-AUC, Balanced Accuracy, Sensitivity ve Specificity ile birlikte raporlanmıştır.
+
+\textbf{Özel kodlar.} \code{pdays = 999} (daha önce temas yok) development verisinin \%\pdaysNinenine'unu oluşturur; yalnızca \nContacted{} müşteriyle önceden temas kurulmuştur. ``unknown'' oranı en yüksek \code{default} özelliğindedir (\%\unkDefault). Bunu \code{education} (\%\unkEducation), \code{housing} ve \code{loan} (\%\unkHousing), \code{job} (\%\unkJob) ve \code{marital} (\%\unkMarital) izler (Tablo~\ref{tab:data}c).
+
+\textbf{Dağılımlar ve aykırı değerler.} \code{campaign} (çarpıklık \skewCampaign, maksimum \maxCampaign) ve \code{previous} (çarpıklık \skewPrevious) belirgin biçimde sağa çarpıktır (Tablo~\ref{tab:data}b). 1,5$\times$IQR kuralına göre \code{campaign} gözlemlerinin \%5,9'u, \code{previous} gözlemlerinin \%14,5'i aykırı olarak işaretlenmiştir. Bu değerler silinmemiş; bunun yerine kat içinde öğrenilen P1--P99 kırpma seçeneği otomatik arama uzayına eklenmiştir.
+
+\textbf{Çoklu doğrusallık.} Makroekonomik göstergeler aynı ``ekonomik dönem'' bilgisini taşır: \code{euribor3m}--\code{emp.var.rate} $r$ = \corrEurEmp, \code{euribor3m}--\code{nr.employed} $r$ = \corrEurNr, \code{emp.var.rate}--\code{nr.employed} $r$ = \corrEmpNr{} (Şekil~\ref{fig:eda}c).
+
+\textbf{Betimsel hedef ilişkileri.} Pozitif sınıfta \code{euribor3m} medyanı \eurMedPos, negatif sınıfta \eurMedNeg'dır. \code{poutcome = success} grubunda pozitif oran \%\rateSuccess, \code{contact = cellular} grubunda \%\rateCell, \code{telephone} grubunda \%\rateTel'dir.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig2_eda.pdf}
+\caption{Development verisinde EDA: (a) sınıf dağılımı, (b) çarpık ve uç değerli özelliklerin hedefe göre kutu grafikleri (yalnızca betimsel), (c) sayısal özelliklerin Pearson korelasyon matrisi (\code{pdays} sütununda 999 kodu NaN yapılmış, \code{contact} = önceki temas bayrağı).}
+\label{fig:eda}
+\end{figure}
+
+\subsection{Önceden belirlenmiş hipotezler}
+EDA'dan sonra, nested CV çalıştırılmadan önce aşağıdaki hipotezler yazılmış ve commit edilmiştir:
+\textbf{H1}: Aynı LR (10\textsuperscript{$-3$}) ile SGD+Momentum (M3), AdamW'den (M1) daha yavaş yakınsar ve M1'i geçmez; daha büyük LR ile örneklenen SGD adayları ise erken durur.
+\textbf{H2}: Çarpık \code{campaign}/\code{previous} değişkenleri nedeniyle MinMax (M4), Standard ölçeklemeden (M1) daha iyi sonuç vermez ve fark iç SD içinde kalır.
+\textbf{H3}: Fit kümelerinde pozitif sayısı az olduğu (iç eğitimlerde $\approx$136) ve makro özellikler yüksek korelasyonlu olduğu için (64,32) mimarisi (M5), (32,) mimarisine göre AP artışı sağlamaz ve en iyi epoch'a daha erken ulaşır.
+\textbf{H4}: Scheduler'ın kapatılması (M6) AP'yi iç SD'den büyük ölçüde değiştirmez.
+\textbf{H5}: MLP, LogisticRegression'a göre dış CV AP'sinde kat SD'sini aşan bir üstünlük göstermez.
+
+% ================================================================ 4. YÖNTEM
+\section{Yöntem}
+\subsection{Kat-içi ön işleme}\label{sec:prep}
+Ön işleme scikit-learn \code{Pipeline} ve \code{ColumnTransformer} ile kurulmuştur \cite{sklearn}. Her eğitim biriminde yalnızca ilgili \%85'lik fit alt kümesinde \code{fit} edilir; diğer bütün alt kümelere yalnızca \code{transform} uygulanır.
+\begin{itemize}
+\item \textbf{\code{pdays}:} Hedeften bağımsız, durumsuz bir kural uygulanmıştır. \code{prev\_contacted} = [\code{pdays} $\neq$ 999] bayrağı eklenmiş, \code{pdays} sütununda 999 kodu NaN yapılmış ve bu değerler kat içinde \emph{median imputation} ile doldurulmuştur. Böylece 999 kodu ölçeği bozmaz ve bilgisi de kaybolmaz.
+\item \textbf{Kategorik değişkenler:} ``unknown'' ayrı bir kategori olarak tutulmuştur. Bunun gerekçesi, eksikliğin rastgele olduğunu varsaymamaktır (\code{default} için ``bilinmiyor'' bilgisinin kendisi anlamlı olabilir). Kodlama \code{OneHotEncoder(handle\_unknown="ignore")} ile yapılmıştır. Alternatif politika (kat içinde en sık sınıf) bir ek deneyde karşılaştırılmıştır (Bölüm~\ref{sec:exp}).
+\item \textbf{Ölçekleme:} \emph{Normalization} (MinMax) değerleri $x'=(x-x_{\min})/(x_{\max}-x_{\min})$ ile $[0,1]$ aralığına taşır ve uç değerlere duyarlıdır. \emph{Standardization} (z-skoru) $x'=(x-\mu)/\sigma$ ile ortalamayı 0, SD'yi 1 yapar. \emph{Robust} ölçekleme $(x-\mathrm{medyan})/\mathrm{IQR}$ kullanır ve uç değerlere dayanıklıdır.
+\item \textbf{Aykırı değer yönetimi:} İki seçenek vardır: işlem yok ya da fit alt kümesinde öğrenilen P1 ve P99 eşikleriyle kırpma (\code{PercentileClipper}). Örnek silme uygulanmamıştır.
+\end{itemize}
+Ön işleme sonrasında girdi boyutu \nInputs'tür: 9 sayısal özellik, 1 bayrak ve \nOHE{} one-hot sütunu.
+
+\subsection{MLP mimarisi, eğitim ve kontrol mekanizmaları}
+MLP ve eğitim döngüsü PyTorch ile yazılmıştır \cite{pytorch}. Gizli katmanlar Linear $\rightarrow$ aktivasyon (ReLU veya tanh) $\rightarrow$ isteğe bağlı Dropout sırasını izler. Çıkış katmanı tek bir logit üretir. $d$ girdili ve $h$ çıktılı bir tam bağlı katmanın öğrenilebilir parametre sayısı $d\cdot h + h$'dir. Nihai model \finalID{} için toplam parametre sayısı \finalFormula'dir (Şekil~\ref{fig:mlp}). Eğitim ayarları:
+\begin{itemize}
+\item En fazla 150 epoch. Mini-batch'ler her epoch'ta seed'li bir üreteçle karıştırılır.
+\item \textbf{Early-stop alt kümesi:} Her eğitim havuzunun \%15'i stratified olarak ayrılır (seed \seedES). Örneğin iç eğitimlerde \nFitInner{} fit ve \nEsInner{} early-stop gözlemi, nihai eğitimde \nFitFinal{} fit ve \nEsFinal{} early-stop gözlemi vardır.
+\item \textbf{Early stopping:} Early-stop alt kümesindeki BCE kaybı izlenir (mode = min). Patience 15'tir ve en iyi ağırlıklar geri yüklenir. \textbf{AP yerine BCE kaybı izlenmiştir}, çünkü AP küçük bir alt kümede gürültülüdür ve türevlenebilir değildir. AP yalnızca hiperparametre seçiminin birincil metriği olarak kullanılmıştır.
+\item \textbf{ReduceLROnPlateau:} factor 0,5, patience 5, min\_lr $10^{-5}$ \cite{plateau}. Her epoch sonunda aynı early-stop kaybıyla güncellenir; iç CV değerlendirme katını izlemez.
+\item \textbf{Tekrarlanabilirlik:} \code{torch.use\_deterministic\_algorithms(True)} ve tek iş parçacığı kullanılmıştır. Aynı kod tekrar çalıştırıldığında tahminler bit düzeyinde aynı çıkmıştır ($|\Delta| < 10^{-10}$).
+\item Her eğitimin epoch bazlı eğitim kaybı, early-stop kaybı, LR, en iyi epoch, süre ve uyarıları CSV dosyalarına kaydedilmiştir.
+\end{itemize}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.82\linewidth]{figs/fig3_mlp.pdf}
+\caption{Nihai MLP (\finalID): \nInputs{} girdi $\rightarrow$ (\finalHidden) \finalAct{} $\rightarrow$ 1 logit. Öğrenilebilir parametre sayısı \finalFormula. Optimizer \finalOpt{} (LR = \finalLR, WD = \finalWD, batch = \finalBatch), \finalScaler, kayıp \code{BCEWithLogitsLoss}.}
+\label{fig:mlp}
+\end{figure}
+
+\subsection{Seed politikası ve nested CV protokolü}
+Temel seed, öğrenci numarasının son beş hanesine 2026 eklenerek elde edilmiştir: 29066 + 2026 = \baseSeed. Alt seed'ler bu değere sabit ofsetler eklenerek türetilmiştir. Python, NumPy, PyTorch ağırlık başlangıcı, test bölünmesi, outer CV, inner CV, early-stop bölünmesi, random search ve bootstrap için sırasıyla \baseSeed{} + 0, \ldots, + 8 kullanılmıştır (Ek~\ref{app:repro}). Protokol (Şekil~\ref{fig:flow}) şu adımlardan oluşur:
+\begin{enumerate}
+\item \textbf{Outer} \code{StratifiedKFold(3, shuffle=True)}: her dış kat Outer Train ($\approx$2.196) ve Outer Evaluation ($\approx$1.098) bölümlerine ayrılır.
+\item Her Outer Train içinde \textbf{inner} \code{StratifiedKFold(3)} kurulur. 12 aday aynı iç bölünmelerde eğitilir (3 dış $\times$ 3 iç $\times$ 12 = \nInnerTrain{} iç eğitim).
+\item Manuel ve otomatik aramalar \emph{ayrı ayrı} kendi adayını seçer. Önceden tanımlı kural: en yüksek iç CV ortalama AP; eşitlikte daha küçük SD; o da eşitse aday sırası.
+\item Seçilen iki aday Outer Train'de yeniden eğitilir ve Outer Evaluation'da \emph{bir kez} ölçülür (toplam 6 dış kat refit). Dummy ve LogisticRegression aynı Outer Train'de eğitilip aynı Outer Evaluation'da değerlendirilir.
+\item Dış kat skorları yalnızca arama \emph{prosedürlerinin} genelleme performansını tanımlar. Hiçbir aday ya da nihai seçim bu skorlara göre değiştirilmemiştir.
+\item \textbf{Nihai seçim:} İki arama tüm development verisinde yeniden iç CV ile çalıştırılır (\nDevInnerTrain{} eğitim). Manuel kazanan ile otomatik kazanandan iç CV ortalama AP'si daha yüksek olan nihai konfigürasyondur.
+\end{enumerate}
+
+\subsection{Referans modeller ve değerlendirme}
+\textbf{DummyClassifier} (\code{most\_frequent}) dengesiz yapıya karşı bir alt sınırdır. \textbf{LogisticRegression} ($C$ = 1, lbfgs) sabit bir ön işlemeyle kurulmuş doğrusal referanstır (Standard ölçekleme, kırpma yok, ``unknown'' ayrı kategori). Bu modeller arama bütçesine dahil değildir. Metrikler AP (\code{average\_precision\_score}), ROC-AUC, Accuracy, Precision, Sensitivity, Specificity, F1 ve Balanced Accuracy'dir. Eşik 0,50 olarak sabittir. AP, $\text{AP}=\sum_n (R_n-R_{n-1})P_n$ basamak toplamıdır ve trapez yöntemiyle hesaplanan PR-AUC ile aynı adla sunulmamıştır \cite{davis}. Dış CV özetleri ortalama ± örnek SD (ddof = 1, $n$ = 3) biçimindedir.
+
+\textbf{Kilitli test.} Nihai konfigürasyon tüm development verisinde önceden ilan edilmiş üç ağırlık-başlangıç seed'iyle (\seedsAll; birincil \seedPrimary) eğitilmiştir. Test olasılıkları ve sınıf tahminleri, etiket sütunu olmadan \nolinkurl{test_predictions_locked.csv} dosyasına yazılmıştır. Bu dosya, model dosyaları ve kod sürümüyle birlikte \emph{ayrı bir git commit'i} olarak GitHub'a gönderilmiştir. Kodda, bu commit bulunmadan test etiketlerini okumayı engelleyen bir kontrol vardır. Test verisi kamuya açık olduğu için bu işlem bir kör test garantisi değildir; zaman sıralı bir deney kaydıdır. Güven aralıkları 1.000 tekrarlı yüzdelik bootstrap ile hesaplanmıştır \cite{efron}.
+
+% ================================================================ 5. DENEYLER
+\section{Deneyler: Manuel ve Otomatik Hiperparametre Araması}\label{sec:exp}
+\textbf{Manuel arama} (Tablo~\ref{tab:manual}) tek faktörlü kontrollü bir tasarımdır: M2--M6'nın her biri M1'den yalnızca bir değişkenle ayrılır. \textbf{Otomatik arama} (Tablo~\ref{tab:random}), \nolinkurl{configs/search_space.json} uzayından açık bir örnekleyiciyle (seed \seedRS) üretilmiştir. Uzay şu değişkenleri kapsar: optimizer (her biri için tam 2 aday), gizli katmanlar \{(16), (32), (64), (64,32), (128,64)\}, aktivasyon \{ReLU, tanh\}, log-ölçekli LR (Adam/AdamW için $10^{-4}$--$10^{-2}$; SGD için daha geniş $10^{-3}$--$10^{-1}$), WD \{0, $10^{-5}$, $10^{-4}$, $10^{-3}$\}, batch \{32, 64, 128\}, scaler, dropout \{0, 0,2\} ve kırpma. Her iki aramanın aday listesi nested CV başlamadan önce ayrı bir commit ile kaydedilmiştir. İki arama aynı iç ve dış bölünmeleri, aynı metriği ve aynı 150 epoch sınırını kullanır; aday sayısı bakımından bütçeleri eşittir.
+
+\input{tables/tab2}
+\input{tables/tab3}
+
+\textbf{Sonuçlar ve hipotezler.} 12 adayın tam development iç CV AP değerleri \devAPmin--\devAPmax{} aralığındadır. Katlar arası SD ise \devSDmin--\devSDmax'tir. Adaylar arasındaki farklar bölünme gürültüsünden küçük olduğu için AP yüzeyi bu veri boyutunda oldukça düzdür. Dış katlarda farklı adayların seçilmesi de bununla tutarlıdır (manuel: \selOuterManual; random: \selOuterRandom).
+\begin{itemize}
+\item \textbf{H1 desteklendi.} M3 (SGD, LR = 0,001) ortalama \bestEpMiii. epoch'ta en iyi değerine ulaşmıştır; M1'de bu değer \bestEpMi'dir. M3'ün 12 eğitiminin \maxEpMiii'u early stopping tetiklenmeden 150 epoch sınırına ulaşmıştır. M3'ün tam dev AP'si \devAPMiii{} ile M1'in (\devAPMi) altındadır. LR'si 0,08--0,10 olan SGD adayları (R1, R2) ise ortalama \bestEpRi{} ve \bestEpRii. epoch'larda durmuştur. Sorun SGD'nin kendisinden değil, öğrenme oranı ölçeğinden kaynaklanmaktadır. Momentumlu SGD'nin etkin adım boyu $\eta/(1-\beta)$ olduğu için LR = 0,001 bu veri için çok küçük kalmaktadır. Adaptif yöntemler ise parametre başına ölçeklenmiş adımlarla bu sorunu kendiliğinden telafi eder.
+\item \textbf{H2 desteklendi.} M4 (MinMax) tam dev verisinde \devAPMiv{} elde etmiştir; M1'in değeri \devAPMi'dir. Dört bağlamın üçünde M4, M1'in altında kalmıştır; farklar iç SD içindedir. Girdilerin çoğu one-hot ve sınırlı aralıklı makro değişkenler olduğu için ölçekleme seçiminin etkisi küçüktür.
+\item \textbf{H3 desteklendi.} M5 ((64,32), \devAPMv) ile M1 (\devAPMi) arasında fark yoktur. M5 en iyi epoch'a yaklaşık iki kat erken ulaşmıştır (\bestEpMv{} ve \bestEpMi). Ek kapasite daha hızlı aşırı öğrenmeye yol açmış, genellemeyi iyileştirmemiştir.
+\item \textbf{H4 desteklendi; nedeni mekanik.} M6 (scheduler kapalı), M1 ile \emph{her iç katta birebir aynı} AP ve en iyi epoch değerini vermiştir. LR, scheduler sabrı (5) nedeniyle ancak en iyi epoch'tan 6 epoch sonra yarıya iner. M1'in hiçbir eğitiminde LR düşüşünden sonra yeni bir en düşük kayıp oluşmamıştır. Bu durumda geri yüklenen ağırlıklar, deterministik eğitim nedeniyle scheduler'sız eğitimin ağırlıklarıyla aynıdır (Şekil~\ref{fig:train}a--b). Scheduler'ı açık olan \nSchedRuns{} iç eğitimin yalnızca \nSchedAfter'sinde en iyi epoch ilk LR düşüşünden sonra gelmiştir. Patience 5 ve 15 değerlerinin birlikte kullanıldığı bu kurgu, scheduler'ın etkisini büyük ölçüde nötrlemektedir.
+\end{itemize}
+\textbf{Nihai seçim.} Tam development iç CV'de manuel arama \selDevManual'yi (\devAPMii{} ± \devSDMii), otomatik arama \selDevRandom'yı (\devAPRvi{} ± \devSDRvi) seçmiştir. Önceden tanımlı kurala göre nihai konfigürasyon \textbf{\finalID}'dır: \finalOpt, (\finalHidden), \finalAct, LR = \finalLR, WD = \finalWD, batch = \finalBatch, \finalScaler, kırpma yok. İki aday arasındaki \devAPgap'lik fark SD'nin çok altındadır; bu seçim pratikte eşdeğer adaylar arasında yapılmış bir seçimdir. \finalID'nın yüksek LR'si ve küçük batch'i nedeniyle en iyi epoch çok erken gelmektedir (nihai modelde \finalBestEpochs). Bu modelde early stopping, eğitim kaybı düşmeye devam ederken doğrulama kaybının yükselmeye başladığı noktayı yakalamaktadır (Şekil~\ref{fig:train}c).
+
+\textbf{Süre.} Aday sayısı bakımından bütçe eşittir, ancak süreler eşit değildir. M3 eğitim başına ortalama \timePerMiii{} s sürmüştür. Random aramadaki SGD adayları \timePerRi--\timePerRii{} s'de tamamlanmıştır. Düşük LR'li R4 (Adam, LR = 2,13$\cdot10^{-4}$) ise \timePerRiv{} s sürmüştür (Ek Tablo~\ref{tab:opt}). Nested CV'nin tamamı CPU'da yaklaşık 1--2 dakika sürmüştür.
+
+\textbf{Ek deney E1 (``unknown'' politikası).} M1'de ``unknown'' değeri kat içinde en sık sınıfla doldurulduğunda tam dev AP \eOneCat'den \eOneMode'e değişmiştir. Fark iç SD'nin ($\approx$\eOneSD) çok altındadır. Önceden belirlenmiş politika (ayrı kategori) korunmuştur. Bu deney nihai seçimden sonra yapılmıştır ve hiçbir kararı etkilememiştir.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig4_training.pdf}
+\caption{Eğitim dinamikleri. (a) outer0/inner0 katında M1 (AdamW), M2 (Adam), M3 (SGD+Momentum) ve M6 (scheduler kapalı) için early-stop BCE kaybı. (b) Epoch bazlı LR: M1'in LR düşüşleri en iyi epoch'tan sonra gelir. (c) Nihai \finalID{} modelinin (birincil seed) eğitim kaybı, iç early-stop doğrulama kaybı ve LR'si.}
+\label{fig:train}
+\end{figure}
+
+% ================================================================ 6. NESTED CV
+\section{Nested CV Bulguları}
+Kat bazlı sonuçlar Tablo~\ref{tab:outerfold}'te, özet Tablo~\ref{tab:outersum}'te ve görsel karşılaştırma Şekil~\ref{fig:search}'te verilmiştir. Her iki MLP arama prosedürü de Dummy referansının (AP \outAPDum) çok üstündedir. \textbf{H5 desteklenmiştir}: MLP–manuel (\outAPMan), MLP–random (\outAPRnd) ve LogisticRegression (\outAPLR) arasındaki AP farkları kat SD'sinin içindedir. ROC-AUC değerleri de neredeyse aynıdır (\outAUCMan; \outAUCRnd; \outAUCLR).
+
+Eşik tabanlı metriklerde LR, MLP'nin önündedir: F1 \outFLR{} (MLP-manuel \outFMan) ve Sensitivity \outSensLR{} (MLP-manuel \outSensMan). 0,50 eşiğinde bütün modeller çok tutucudur (Specificity 0,979--0,996). Bunun nedeni, \%11 pozitif oranlı veride BCE ile eğitilen modellerin olasılıklarının çoğunlukla 0,5'in altında kalmasıdır. Accuracy (\outAccMan) çoğunluk sınıfı referansından (\outAccDum) neredeyse ayırt edilemez.
+
+Manuel ve random arama prosedürleri karşılaştırıldığında, eşit aday bütçesinde iki yöntem istatistiksel olarak ayırt edilemez. Hipotez temelli manuel tasarım, her farkın tek bir nedene bağlanabilmesi sayesinde daha açıklayıcıdır. Random arama ise manuel aramanın denemediği bölgeleri taramıştır (yüksek LR'li SGD, tanh, kırpma). En iyi tam dev iç CV skoru da (\finalID) bu bölgelerden birinden gelmiştir.
+
+\input{tables/tab4}
+\input{tables/tab5}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figs/fig5_search.pdf}
+\caption{Manuel ve otomatik aramanın karşılaştırması. (a) 12 adayın tam development iç CV AP'si (ortalama ± SD) ve üç dış katın Outer Train'leri içindeki iç CV ortalamaları (siyah noktalar). (b) Arama prosedürleri ve referansların dış kat AP değerleri.}
+\label{fig:search}
+\end{figure}
+
+% ================================================================ 7. TEST
+\section{Bağımsız Test}
+Kilit commit'i atıldıktan sonra test etiketleri okunmuş ve metrikler bir kez hesaplanmıştır (Tablo~\ref{tab:test}, Şekil~\ref{fig:cm}--\ref{fig:rocpr}). Birincil MLP (\finalID, seed \seedPrimary) şu sonuçları vermiştir: AP = \tAPMLP{} [\ciLoAPMLP; \ciHiAPMLP], ROC-AUC = \tAUCMLP{} [\ciLoAUCMLP; \ciHiAUCMLP], F1 = \tFMLP{} [\ciLoFMLP; \ciHiFMLP]. LogisticRegression'ın sonuçları AP = \tAPLR, ROC-AUC = \tAUCLR, F1 = \tFLR'dir. Aynı yeniden örneklemelerle hesaplanan eşleştirilmiş bootstrap farkının (MLP $-$ LR) \%95 aralıkları AP için [\diffLoAP; \diffHiAP], ROC-AUC için [\diffLoAUC; \diffHiAUC]'dir ve ikisi de sıfırı içerir. F1 aralığı [\diffLoF; \diffHiF] LR lehine eğilimlidir. ROC ve PR eğrileri neredeyse üst üste biner (Şekil~\ref{fig:rocpr}).
+
+0,50 eşiğinde MLP, \posTest{} pozitiften \tTPMLP'sını yakalamıştır (Sensitivity \tSensMLP, Specificity \tSpecMLP). Accuracy (\tAccMLP), Dummy'nin değerine (\tAccDum) çok yakındır. Eşik, ödev kuralı gereği sabit tutulmuş ve test sonucuna göre değiştirilmemiştir. Dummy için trapez PR-AUC'nin \tPRtrapzDum{} çıkması, AP'nin ise \tAPDum{} (pozitif oran) kalması dikkat çekicidir. Sabit skor üreten bir modelde trapez interpolasyonu PR eğrisinin $(0,1)$ başlangıç noktası nedeniyle yanıltıcı bir alan üretir. AP ile PR-AUC'nin aynı adla sunulmamasının nedeni budur.
+
+\textbf{Seed kararlılığı} (Tablo~\ref{tab:seed}). Üç seed'de test AP = \seedAP{} (aralık \seedMinAP--\seedMaxAP) ve ROC-AUC = \seedAUC{} olmuştur. Ağırlık başlangıcının yarattığı değişkenlik, MLP ile LR arasındaki farktan büyüktür. Ana sonuç olarak birincil seed raporlanmıştır.
+
+\input{tables/tab6}
+\input{tables/tab7}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.74\linewidth]{figs/fig6_cm.pdf}
+\caption{Bağımsız test confusion matrix (eşik 0,50; parantez içinde satır yüzdeleri).}
+\label{fig:cm}
+\end{figure}
+\begin{figure}[t]
+\centering\includegraphics[width=0.92\linewidth]{figs/fig7_roc_pr.pdf}
+\caption{Bağımsız test ROC (a) ve Precision--Recall (b) eğrileri. Noktalar 0,50 eşiğindeki çalışma noktalarını gösterir.}
+\label{fig:rocpr}
+\end{figure}
+
+% ================================================================ 8. TARTIŞMA
+\section{Tartışma}
+\textbf{Hiperparametre etkisi ve optimizer farkları.} Bu problemde MLP performansını belirleyen ana etken mimari ya da ölçekleme değil, \emph{optimizasyon ölçeği} (LR ile optimizer'ın uyumu) olmuştur. Uygun LR ile üç optimizer da aynı AP bandına ulaşmıştır (Ek Tablo~\ref{tab:opt}). Uygunsuz LR ise yakınsama süresini 7 kat artırmış ve eğitimi 150 epoch sınırına dayandırmıştır. Adam ile AdamW arasındaki fark (M1 ve M2) ihmal edilebilir düzeydedir; WD = $10^{-4}$ küçüktür ve eğitim kısa sürmektedir.
+
+\textbf{Genelleme ve aşırı öğrenme.} Daha büyük mimariler (M5, R1/R3/R5) ve yüksek LR'li \finalID{} en iyi epoch'a birkaç epoch içinde ulaşmıştır. Bu modellerde eğitim kaybı düşmeye devam ederken doğrulama kaybı yükselmektedir (Şekil~\ref{fig:train}c). Early stopping ve en iyi ağırlıkların geri yüklenmesi aşırı öğrenmeyi sınırlamış, ancak ek kapasiteden kazanç sağlanamamıştır. Bunun nedeni fit kümelerinde yalnızca $\approx$136 (iç eğitim) ile 307 (nihai eğitim) arasında pozitif bulunması ve sinyalin büyük ölçüde makro değişkenler ile \code{poutcome}/\code{contact}/\code{month} gibi doğrusal olarak ayrışabilen etkilerden gelmesidir. Bu koşullarda MLP'nin doğrusal olmayan kapasitesi LR'ye bir üstünlük sağlamamıştır (H5). Daha basit olan LR, eşik tabanlı metriklerde biraz daha iyidir.
+
+\textbf{İç CV, dış CV ve test karşılaştırması.} \finalID{} için tam dev iç CV AP'si \devAPRvi, random arama prosedürünün dış CV AP'si \outAPRnd'dir. Bu değerler çok yakındır; adaylar neredeyse eşdeğer olduğu için seçimden kaynaklanan iyimser yanlılık belirgin değildir. Test AP'si dış CV ortalamasından \testGapAP{} yüksektir. Ancak aynı yönde bir sıçrama LR'de de görülmektedir (+\testGapLR). Fark modele değil test kümesine özgüdür: 824 örnek ve yalnızca 90 pozitif ile AP'nin bootstrap SD'si \bsSDAPMLP'tür ve \%95 aralığı dış CV tahminlerini kapsamaktadır.
+
+\textbf{Başarısızlık analizi} (Ek Tablo~\ref{tab:err}). Baskın hata türü False Negative'dir: gerçek pozitiflerin \%\fnShare'si kaçırılmıştır. Pozitif tahminlerin \%\fpShare'ü ise yanlış alarmdır. Doğru yakalanan pozitiflerin \%\tpSuccess'i önceki kampanyası başarılı müşterilerdir (TP grubunda medyan \code{euribor3m} \tpMedEur). Kaçırılan pozitiflerin \%\fnNonexist'ü önceden temas kurulmamış müşterilerdir; \%\fnTel'si sabit telefonla, \%\fnMay'sı mayıs ayında aranmıştır. Bunlar development verisinde düşük pozitif oranlı gruplardır. FN gruplarının medyan olasılığı \fnMedProba'tür. Model bu müşterileri ortalama riskin (yaklaşık 0,11) üstünde sıralamakta ama 0,5 eşiğine taşıyamamaktadır; yani hatanın bir kısmı sıralamadan değil eşikten kaynaklanmaktadır. Yanlış alarmlar (FP) daha yaşlı (medyan \fpMedAge), önceden temas kurulmuş (\%\fpPrevContact) ve mart ayında aranmış (\%\fpMar) müşterilerdir.
+
+\textbf{Sınırlamalar.} (1) Veride müşteri kimliği bulunmadığı için aynı müşterinin farklı görüşmeleri farklı bölünmelere düşebilir. Ayrıca makro değişkenler zaman dilimini kodlamaktadır. Rastgele bölünme bu nedenle zamansal ya da kişi bağımsız genellemeyi kanıtlamaz. (2) Hem dış hem iç CV 3 katlıdır; Mean ± SD değerleri $n$ = 3 ve birbirine bağımlı katlara dayanmaktadır. (3) Test kümesi küçüktür (90 pozitif) ve güven aralıkları geniştir. (4) Arama bütçesi 6+6 adayla sınırlıdır. Random arama dropout = 0,2 değerini hiç örneklememiştir. (5) Eşik 0,50'de sabittir ve dengesiz sınıf yapısında Sensitivity değerini düşük tutar. İç CV içinde eşik araması ya da sınıf ağırlıklandırması, \emph{test verisi kullanılmadan} denenebilecek sonraki adımlardır. (6) Testin kilitlenmesi zaman sıralı bir kayıttır; test etiketleri kamuya açık olduğu için kör test garantisi değildir. (7) Hiçbir eğitimde NaN veya sonsuz kayıp görülmemiştir; M3 ve R4'te 150 epoch sınırına ulaşan eğitimler uyarı olarak kaydedilmiştir.
+
+% ================================================================ 9. SONUÇ
+\section{Sonuç}
+Bu çalışmada \code{bank-additional.csv} verisi üzerinde sızıntısız ve tekrarlanabilir bir MLP seçim ve değerlendirme süreci kurulmuştur. Kanıta dayalı bulgular şunlardır:
+(1) Bu veri boyutunda MLP'nin AP'si hiperparametrelere karşı düşük duyarlılık göstermektedir; adaylar arası farklar bölünme gürültüsünden küçüktür.
+(2) En belirleyici tasarım kararı öğrenme oranı ile optimizer'ın uyumudur; LR = 0,001 ile SGD+Momentum yetersiz kalmıştır.
+(3) Early stopping ile en iyi ağırlıkların geri yüklenmesi ReduceLROnPlateau'nun etkisini ortadan kaldırabilir; iki mekanizmanın sabır değerleri birlikte tasarlanmalıdır.
+(4) Manuel ve random arama eşit bütçede ayırt edilemez sonuçlar vermiştir.
+(5) Nihai MLP (\finalID) bağımsız testte AP = \tAPMLP{} ve ROC-AUC = \tAUCMLP{} elde etmiştir ve LogisticRegression'dan istatistiksel olarak ayrışmamaktadır.
+Bu problem için doğrusal model savunulabilir bir tercihtir; MLP'nin katkısı daha büyük veri ve zamansal doğrulamayla yeniden sınanmalıdır.
+
+% ================================================================ KAYNAKÇA
+\clearpage
+\begin{thebibliography}{99}\small
+\bibitem{uci} Moro, S., Rita, P. ve Cortez, P. (2014). \emph{Bank Marketing} [Veri seti]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5K306}
+\bibitem{moro} Moro, S., Cortez, P. ve Rita, P. (2014). A data-driven approach to predict the success of bank telemarketing. \emph{Decision Support Systems}, 62, 22--31.
+\bibitem{sklearn} Pedregosa, F. vd. (2011). Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research}, 12, 2825--2830.
+\bibitem{sklpitfalls} scikit-learn. Common pitfalls and recommended practices: Data leakage. \url{https://scikit-learn.org/stable/common_pitfalls.html}
+\bibitem{sklcv} scikit-learn. Cross-validation, model selection and classification metrics (resmî belgeler). \url{https://scikit-learn.org/stable/}
+\bibitem{pytorch} Paszke, A. vd. (2019). PyTorch: An imperative style, high-performance deep learning library. \emph{Advances in Neural Information Processing Systems}, 32.
+\bibitem{plateau} PyTorch. \code{torch.optim.lr\_scheduler.ReduceLROnPlateau} belgeleri. \url{https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html}
+\bibitem{adam} Kingma, D. P. ve Ba, J. (2015). Adam: A method for stochastic optimization. \emph{ICLR}.
+\bibitem{adamw} Loshchilov, I. ve Hutter, F. (2019). Decoupled weight decay regularization. \emph{ICLR}.
+\bibitem{sutskever} Sutskever, I., Martens, J., Dahl, G. ve Hinton, G. (2013). On the importance of initialization and momentum in deep learning. \emph{ICML}, 1139--1147.
+\bibitem{bergstra} Bergstra, J. ve Bengio, Y. (2012). Random search for hyper-parameter optimization. \emph{Journal of Machine Learning Research}, 13, 281--305.
+\bibitem{varma} Varma, S. ve Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. \emph{BMC Bioinformatics}, 7, 91.
+\bibitem{cawley} Cawley, G. C. ve Talbot, N. L. C. (2010). On over-fitting in model selection and subsequent selection bias in performance evaluation. \emph{Journal of Machine Learning Research}, 11, 2079--2107.
+\bibitem{saito} Saito, T. ve Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. \emph{PLoS ONE}, 10(3), e0118432.
+\bibitem{davis} Davis, J. ve Goadrich, M. (2006). The relationship between precision-recall and ROC curves. \emph{ICML}, 233--240.
+\bibitem{efron} Efron, B. ve Tibshirani, R. J. (1993). \emph{An Introduction to the Bootstrap}. Chapman \& Hall/CRC.
+\end{thebibliography}
+
+% ================================================================ EKLER
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section*{Ekler}
+\section{Tekrarlanabilirlik bilgileri}\label{app:repro}
+\begin{itemize}
+\item \textbf{Repository:} \url{https://github.com/cemelverdi/yapay-sinir-aglari-vize}. Çalıştırma sırası: \nolinkurl{01_eda.ipynb} $\rightarrow$ \nolinkurl{02_nested_cv.ipynb} $\rightarrow$ \nolinkurl{03_final_test.ipynb}. Ortak kod \nolinkurl{src/ysa.py} dosyasındadır; aday ön kaydı \nolinkurl{src/make_configs.py} ile üretilir. Bu rapordaki bütün tablo, şekil ve sayılar \nolinkurl{report/make_report_assets.py} tarafından \nolinkurl{results/} dosyalarından üretilmiştir.
+\item \textbf{Seed'ler:} temel \baseSeed; Python +0, NumPy +1, PyTorch ağırlık/karıştırma +2, test bölünmesi +3, outer CV +4, inner CV +5 (+ dış kat no; tam dev için +100), early-stop alt kümesi +6, random search +7, bootstrap +8. Nihai seed'ler: \seedsAll{} (birincil \seedPrimary).
+\item \textbf{Ortam:} Linux x86-64, 2 CPU çekirdeği (GPU yok), Python 3.13.18, PyTorch 2.15.0, scikit-learn 1.9.1, NumPy 2.5.3, pandas 3.0.5, matplotlib 3.11.2. \code{torch.use\_deterministic\_algorithms(True)}, tek iş parçacığı.
+\item \textbf{Git kayıt sırası:} (1) proje iskeleti, (2) arama uzayı ve 12 adayın ön kaydı, (3) veri bölünmesi, EDA ve hipotezler, (4) nested CV ve \nolinkurl{final_hyperparameters.json}, (5) \textbf{KİLİT}: nihai model, kod sürümü ve etiketsiz test tahminleri, (6) test metrikleri. Test metrikleri yalnızca (5) numaralı commit'ten sonra hesaplanmıştır.
+\item \textbf{Başlıca çıktı dosyaları} (\nolinkurl{results/}): \nolinkurl{dataset_split.csv}, \nolinkurl{manual_search_results.csv}, \nolinkurl{random_search_results.csv}, \nolinkurl{inner_cv_fold_results.csv}, \nolinkurl{outer_cv_results.csv}, \nolinkurl{final_hyperparameters.json}, \nolinkurl{final_preprocessing_state.json}, \nolinkurl{test_predictions_locked.csv}, \nolinkurl{test_metrics.csv}, \nolinkurl{test_bootstrap_ci.csv}, \nolinkurl{seed_stability_results.csv} ve \nolinkurl{training_histories_*.csv}.
+\end{itemize}
+
+\section{Ek tablolar ve şekiller}
+\input{tables/tabA_opt}
+\input{tables/tabB_err}
+\begin{figure}[h]
+\centering\includegraphics[width=0.6\linewidth]{figs/figB_proba.pdf}
+\caption{Birincil MLP'nin test olasılıklarının gerçek sınıfa göre dağılımı (log ölçek). Gerçek pozitiflerin çoğu 0,50 eşiğinin altında kalmaktadır (betimsel; hiçbir karar bu grafiğe göre verilmemiştir).}
+\end{figure}
+\end{document}

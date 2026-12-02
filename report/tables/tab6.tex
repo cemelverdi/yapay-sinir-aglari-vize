@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Bağımsız test sonuçları ($n$ = 824, 90 pozitif; eşik 0,50). (a) Nokta tahminleri. AP (\texttt{average\_precision\_score}) ile trapez yöntemli PR-AUC ayrı sütunlardadır. (b) 1.000 tekrarlı bootstrap ile \%95 yüzdelik güven aralıkları (her yeniden örneklemede iki sınıfın varlığı kontrol edilmiştir; reddedilen örneklem: 0).}
+\label{tab:test}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{10}{l}{\textbf{(a) Test metrikleri}}\\
+Model & AP & ROC-AUC & Acc. & Prec. & Sens. & Spec. & F1 & Bal. Acc. & PR-AUC\textsubscript{trapez} \\
+\midrule
+MLP (R6, seed 31094) & 0,481 & 0,783 & 0,900 & 0,667 & 0,178 & 0,989 & 0,281 & 0,583 & 0,479 \\
+LogisticRegression & 0,477 & 0,782 & 0,902 & 0,645 & 0,222 & 0,985 & 0,331 & 0,604 & 0,474 \\
+Dummy & 0,109 & 0,500 & 0,891 & 0,000 & 0,000 & 1,000 & 0,000 & 0,500 & 0,555 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{tabular}{lccc}
+\toprule
+\multicolumn{4}{l}{\textbf{(b) Bootstrap \%95 güven aralıkları}}\\
+Model & ROC-AUC [CI] & AP [CI] & F1 [CI] \\
+\midrule
+MLP (R6) & 0,783 [0,718; 0,840] & 0,481 [0,370; 0,589] & 0,281 [0,172; 0,391] \\
+LogisticRegression & 0,782 [0,717; 0,841] & 0,477 [0,361; 0,585] & 0,331 [0,220; 0,439] \\
+Fark (MLP $-$ LR), eşleştirilmiş & [−0,014; 0,018] & [−0,023; 0,033] & [−0,112; 0,003] \\
+\bottomrule
+\end{tabular}
+\end{table}
